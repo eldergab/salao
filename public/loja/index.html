@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="/loja/manifest.json">
+<link rel="icon" href="/loja/icon-192.png">
+<title>Minha loja · AFFE</title>
+<style>
+:root{--pri:#0f766e;--pri2:#0b5d57;--bg:#f1f5f4;--ink:#18222a;--mut:#64748b;--line:#dbe3e1;--ok:#15803d;--warn:#b45309;--bad:#b91c1c}
+*{box-sizing:border-box}body{margin:0;font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:70px}
+h1{font-size:20px;margin:0 0 8px}h2{font-size:17px;margin:0 0 8px}h3{font-size:15px;margin:0 0 6px}
+.top{background:var(--pri);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20}
+.top b{font-size:16px}.top button{background:none;border:0;color:#d5efec;font:inherit;cursor:pointer}
+main{max-width:980px;margin:0 auto;padding:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+label{display:block;font-size:12px;font-weight:600;color:#3b4a55;margin:8px 0 3px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #c5d0cd;border-radius:9px;font:inherit;background:#fff}
+input:focus,select:focus{outline:2px solid #a7dcd6;border-color:var(--pri)}
+.btn{display:inline-block;border:0;border-radius:9px;background:var(--pri);color:#fff;padding:10px 14px;font:600 14px system-ui;cursor:pointer}
+.btn.sec{background:#e3ece9;color:#134e4a}.btn.ok{background:var(--ok)}.btn.bad{background:var(--bad)}.btn.zap{background:#1fa855}
+.btn.sm{padding:6px 10px;font-size:13px}.btn.lg{padding:14px;font-size:16px;width:100%}.btn[disabled]{opacity:.5}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>.grow{flex:1;min-width:150px}
+.mut{color:var(--mut)}.small{font-size:13px}.right{text-align:right}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:30}
+.tabs button{flex:1;border:0;background:none;padding:10px 4px 8px;font:600 12px system-ui;color:var(--mut);cursor:pointer}
+.tabs button.on{color:var(--pri);border-top:3px solid var(--pri);padding-top:7px}.tabs span{display:block;font-size:20px}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;background:#e3ece9;color:#134e4a}
+.badge.warn{background:#fef3c7;color:var(--warn)}.badge.ok{background:#dcfce7;color:var(--ok)}.badge.bad{background:#fee2e2;color:var(--bad)}
+.line{display:grid;grid-template-columns:1fr 78px 74px 26px;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.line input{padding:6px}.line .x{border:0;background:none;color:var(--bad);font-size:20px;cursor:pointer}
+.pay{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pay button{padding:12px 4px;border:2px solid var(--line);background:#fff;border-radius:10px;font:600 14px system-ui;cursor:pointer}
+.pay button.sel{border-color:var(--pri);background:#ecfdf5;color:var(--pri)}
+.total{font-size:28px;font-weight:800;text-align:right}
+.grid2{display:grid;gap:12px}@media(min-width:860px){.grid2{grid-template-columns:1.4fr 1fr}}
+.sug{position:relative}.sugl{position:absolute;left:0;right:0;top:100%;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);z-index:15;max-height:260px;overflow:auto}
+.sugl button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px;font:inherit;cursor:pointer}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:#111;color:#fff;padding:10px 16px;border-radius:99px;z-index:200;max-width:92%}
+.toast.bad{background:var(--bad)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:150;display:flex;align-items:center;justify-content:center;padding:12px}
+.modal>div{background:#fff;border-radius:14px;padding:16px;width:100%;max-width:440px;max-height:92vh;overflow:auto}
+.qr{max-width:230px;margin:8px auto}.code{word-break:break-all;font:12px ui-monospace,monospace;background:#eef2f1;border-radius:8px;padding:8px}
+.big{font-size:30px;letter-spacing:4px;font-weight:800;text-align:center}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}.chips button{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font:600 13px system-ui;cursor:pointer}.chips button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+#scan-ov{position:fixed;inset:0;background:rgba(10,15,30,.92);z-index:300;display:none;flex-direction:column;align-items:center;justify-content:center;padding:14px;gap:10px}
+#scan-ov.on{display:flex}#scan-reader{width:100%;max-width:480px;background:#000;border-radius:12px;overflow:hidden;min-height:200px}
+#scan-ov p{color:#d6def5;margin:0;text-align:center;font-size:14px}#scan-ov .manual{display:flex;gap:6px;width:100%;max-width:480px}
+.login{max-width:380px;margin:60px auto;padding:0 14px}
+@media print{body *{visibility:hidden}#receipt,#receipt *{visibility:visible}#receipt{position:absolute;left:0;top:0;width:100%}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="/loja/html5-qrcode.min.js"></script>
+<script src="/loja/qrcode.js"></script>
+<script src="/loja/scanner.js"></script>
+<script>
+(function () {
+  var API = '/api/v1/merchant', $ = function (s, r) { return (r || document).querySelector(s); };
+  var token = localStorage.getItem('affe_loja_token'), me = null, tab = 'pdv', timer = null;
+  var cart = [], sale = { pay: null, del: null, quote: null };
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function brl(v) { return 'R$ ' + Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function r2(v) { return Math.round(v * 100) / 100; }
+  function qtd(v) { return String(Number(v)).replace('.', ','); }
+
+  var tt;
+  function toast(m, bad) {
+    var t = $('.toast'); if (t) t.remove();
+    t = document.createElement('div'); t.className = 'toast' + (bad ? ' bad' : ''); t.textContent = m; document.body.appendChild(t);
+    clearTimeout(tt); tt = setTimeout(function () { t.remove(); }, bad ? 5000 : 2500);
+  }
+
+  async function api(path, opt) {
+    opt = opt || {};
+    var h = { 'Accept': 'application/json' };
+    if (opt.body) h['Content-Type'] = 'application/json';
+    if (token) h['Authorization'] = 'Bearer ' + token;
+    var url = path.indexOf('/api/') === 0 ? path : API + path;
+    var r = await fetch(url, { method: opt.method || 'GET', headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined });
+    var d = null; try { d = await r.json(); } catch (e) {}
+    if (!r.ok) {
+      if (r.status === 401) { saveToken(null); boot(); }
+      var m = (d && d.errors) ? d.errors[Object.keys(d.errors)[0]][0] : (d && d.message) || ('Erro ' + r.status);
+      var err = new Error(m); err.status = r.status; throw err;
+    }
+    return d;
+  }
+  function saveToken(t) { token = t; if (t) localStorage.setItem('affe_loja_token', t); else localStorage.removeItem('affe_loja_token'); }
+  async function run(fn) { try { return await fn(); } catch (e) { toast(e.message, true); } }
+
+  // ---------- modal ----------
+  function modal(html) { closeModal(); var o = document.createElement('div'); o.className = 'modal'; o.id = 'modal'; o.innerHTML = '<div>' + html + '</div>'; document.body.appendChild(o); return o.firstChild; }
+  function closeModal() { var o = $('#modal'); if (o) o.remove(); }
+
+  // ---------- boot / login ----------
+  async function boot() {
+    clearInterval(timer);
+    if (!token) return viewLogin();
+    try { me = await api('/me'); } catch (e) { return viewLogin(e.status === 403 ? e.message : ''); }
+    shell(); go(tab);
+  }
+
+  function viewLogin(msg) {
+    $('#app').innerHTML = '<div class="login"><h1 style="text-align:center">🛒 Minha loja</h1><p class="mut" style="text-align:center">Painel do comerciante · AFFE</p>' +
+      (msg ? '<div class="card" style="color:var(--bad)">' + esc(msg) + '</div>' : '') +
+      '<form class="card" id="f-login"><label>E-mail</label><input name="email" type="email" required autocomplete="username"><label>Senha</label><input name="password" type="password" required autocomplete="current-password"><br><br><button class="btn lg">Entrar</button></form></div>';
+    $('#f-login').onsubmit = function (e) {
+      e.preventDefault(); var f = e.target;
+      run(async function () {
+        var d = await api('/api/v1/auth/login', { method: 'POST', body: { email: f.email.value, password: f.password.value } });
+        if (!d.user || d.user.role !== 'comerciante') throw new Error('Esta conta não é de comerciante.');
+        saveToken(d.token); boot();
+      });
+    };
+  }
+
+  function shell() {
+    $('#app').innerHTML = '<div class="top"><b>🛒 ' + esc(me.name) + '</b><button id="sair">Sair</button></div><main id="view"></main>' +
+      '<nav class="tabs">' + [['pdv', '🧾', 'PDV'], ['orders', '📦', 'Pedidos'], ['prods', '🏷️', 'Produtos'], ['loja', '⚙️', 'Minha loja']].map(function (t) {
+        return '<button data-tab="' + t[0] + '"><span>' + t[1] + '</span>' + t[2] + '</button>'; }).join('') + '</nav>';
+    $('#sair').onclick = function () { run(async function () { await api('/api/v1/auth/logout', { method: 'POST' }); }); saveToken(null); boot(); };
+    document.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { go(b.dataset.tab); }; });
+  }
+
+  function go(t) {
+    tab = t; clearInterval(timer);
+    document.querySelectorAll('[data-tab]').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === t); });
+    ({ pdv: viewPdv, orders: viewOrders, prods: viewProds, loja: viewLoja })[t]();
+  }
+
+  // Sugestão do catálogo mestre pelo código de barras: preenche nome, categoria e foto.
+  function suggest(g, ui) {
+    g = String(g || '').replace(/\D/g, '');
+    if (g.length < 8) return;
+    ui.hint.textContent = 'Buscando no catálogo…';
+    api('/catalog/' + g).then(function (c) {
+      if (!ui.name.value.trim()) ui.name.value = c.name;
+      if (ui.cat && !ui.cat.value.trim() && c.category) ui.cat.value = c.category;
+      ui.img.value = c.image_url || '';
+      ui.hint.innerHTML = '✔ Dados do catálogo' + (c.verified ? ' (conferido)' : '') + ' — confira o nome.' + (c.image_url ? ' <img src="' + esc(c.image_url) + '" alt="" style="height:36px;vertical-align:middle;border-radius:6px">' : '');
+    }).catch(function (e) {
+      ui.hint.textContent = e.status === 404 ? 'Não achei no catálogo — digite o nome.' : '';
+    });
+  }
+
+  // =====================================================================
+  // PDV
+  // =====================================================================
+  function totals() {
+    var sub = 0; cart.forEach(function (l) { sub += r2(l.qty * l.price); });
+    var d = Math.min(parseFloat(($('#desc') || {}).value) || 0, sub);
+    return { sub: r2(sub), desc: r2(d), total: r2(sub - d) };
+  }
+
+  function viewPdv() {
+    $('#view').innerHTML =
+      '<div class="grid2"><div class="card"><div class="row"><div class="sug grow"><input id="cod" placeholder="Bipe o código de barras ou digite o nome" autocomplete="off"><div class="sugl" id="sug" hidden></div></div>' +
+      '<button class="btn" id="scan">📷 Escanear</button></div>' +
+      '<p class="small mut">Leitor USB: é só bipar. Pela câmera, o leitor fica aberto: bipe item após item e feche ao terminar. Código novo? Dá para cadastrar na hora.</p>' +
+      '<div id="cart"></div><div id="vazio" class="mut">Nenhum item ainda.</div></div>' +
+      '<div class="card"><div class="row" style="justify-content:space-between"><span>Subtotal</span><b id="sub">R$ 0,00</b></div>' +
+      '<label>Desconto (R$)</label><input id="desc" type="number" step="0.01" min="0" value="0" inputmode="decimal">' +
+      '<div class="total" id="tot">R$ 0,00</div>' +
+      '<label>Cliente (nome)</label><input id="cn" placeholder="Opcional no balcão"><label>WhatsApp do cliente</label><input id="cp" type="tel" placeholder="(62) 99999-9999">' +
+      '<label class="row" style="margin-top:10px"><input type="checkbox" id="ent" style="width:auto"> <b>Entregar (motoboy)</b></label>' +
+      '<div id="entbox" hidden><label>Endereço de entrega</label><div class="row"><input id="addr" class="grow" placeholder="Rua, número, bairro, cidade"><button class="btn sec sm" id="buscar">Buscar</button></div>' +
+      '<div id="addrres" class="small"></div><div id="quote" class="small" style="margin-top:6px"></div>' +
+      '<label>Outro destinatário? (opcional)</label><div class="row"><input id="rn" class="grow" placeholder="Nome"><input id="rp" class="grow" type="tel" placeholder="WhatsApp"></div>' +
+      '<p class="small mut">O frete é pago direto ao motoboy. O código de confirmação vai para o WhatsApp do cliente (ou do destinatário).</p></div>' +
+      '<label>Forma de pagamento</label><div class="pay" id="pay"><button data-p="dinheiro">💵 Dinheiro</button><button data-p="pix">⚡ PIX</button><button data-p="cartao">💳 Cartão</button></div>' +
+      '<div id="dinbox" hidden><label>Valor recebido (R$)</label><input id="rec" type="number" step="0.01" min="0" inputmode="decimal"><div class="small">Troco: <b id="troco">R$ 0,00</b></div></div><br>' +
+      '<button class="btn ok lg" id="fin" disabled>Finalizar venda</button></div></div>';
+    sale = { pay: null, del: null, quote: null };
+    renderCart(); bindPdv();
+  }
+
+  function renderCart() {
+    var box = $('#cart'); if (!box) return;
+    box.innerHTML = ''; $('#vazio').hidden = cart.length > 0;
+    cart.forEach(function (l, i) {
+      var d = document.createElement('div'); d.className = 'line';
+      var n = document.createElement('div'); n.innerHTML = '<b>' + esc(l.name) + '</b><div class="small mut">' + brl(l.price) + (l.unit === 'kg' ? ' / kg' : '') + (l.stock != null && l.qty > l.stock ? ' · <span style="color:var(--bad)">estoque: ' + qtd(l.stock) + '</span>' : '') + '</div>';
+      var q = document.createElement('input'); q.type = 'number'; q.step = l.unit === 'kg' ? '0.001' : '1'; q.min = '0.001'; q.value = l.qty; q.inputMode = 'decimal';
+      var t = document.createElement('div'); t.className = 'right'; t.textContent = brl(r2(l.qty * l.price));
+      q.oninput = function () { var v = parseFloat(q.value); if (v > 0) { l.qty = v; t.textContent = brl(r2(l.qty * l.price)); update(); } };
+      var x = document.createElement('button'); x.className = 'x'; x.textContent = '×'; x.onclick = function () { cart.splice(i, 1); renderCart(); };
+      d.appendChild(n); d.appendChild(q); d.appendChild(t); d.appendChild(x); box.appendChild(d);
+    });
+    update();
+  }
+
+  function update() {
+    var t = totals(), grand = t.total;
+    $('#sub').textContent = brl(t.sub); $('#tot').textContent = brl(t.total);
+    var rec = parseFloat(($('#rec') || {}).value);
+    if ($('#troco')) $('#troco').textContent = brl(sale.pay === 'dinheiro' && rec > grand ? r2(rec - grand) : 0);
+    var okPay = sale.pay && (sale.pay !== 'dinheiro' || isNaN(rec) || rec >= grand);
+    var okDel = !$('#ent').checked || (sale.del && sale.quote);
+    $('#fin').disabled = !(cart.length && okPay && okDel);
+    $('#fin').textContent = 'Finalizar venda · ' + brl(t.total);
+  }
+
+  function addProduct(p) {
+    var l = cart.filter(function (x) { return x.id === p.id; })[0];
+    if (l) l.qty = r2(l.qty + 1); else cart.push({ id: p.id, name: p.name, price: p.price, qty: 1, unit: p.unit, stock: p.stock });
+    renderCart();
+    if (window.Scanner) Scanner.msg('✔ ' + p.name + ' · Total ' + brl(totals().total) + ' — bipe o próximo ou feche');
+  }
+
+  async function byCode(code) {
+    code = (code || '').trim(); if (!code) return;
+    try { addProduct(await api('/products/code/' + encodeURIComponent(code))); }
+    catch (e) { if (e.status === 404) quickProduct(code); else toast(e.message, true); }
+  }
+
+  function quickProduct(code) {
+    if (window.Scanner) Scanner.pausado = true;
+    var m = modal('<h2>Produto não cadastrado</h2><p class="small mut">Cadastre agora e já coloco no carrinho.</p><label>Código de barras</label><input id="q-g" value="' + esc(code) + '"><div class="small mut" id="q-hint"></div><input type="hidden" id="q-i"><input type="hidden" id="q-c">' +
+      '<label>Nome *</label><input id="q-n"><div class="row"><div class="grow"><label>Preço *</label><input id="q-p" type="number" step="0.01" min="0" inputmode="decimal"></div>' +
+      '<div class="grow"><label>Estoque</label><input id="q-e" type="number" step="0.001" min="0" inputmode="decimal" placeholder="vazio = não controlar"></div></div>' +
+      '<label>Vendido por</label><select id="q-u"><option value="un">Unidade</option><option value="kg">Quilo (kg)</option></select><br><br>' +
+      '<div class="row"><button class="btn ok" id="q-ok">Cadastrar e adicionar</button><button class="btn sec" id="q-x">Cancelar</button></div>');
+    function fim() { closeModal(); if (window.Scanner) Scanner.pausado = false; }
+    suggest(code, { name: $('#q-n', m), cat: $('#q-c', m), img: $('#q-i', m), hint: $('#q-hint', m) });
+    $('#q-x', m).onclick = fim;
+    $('#q-ok', m).onclick = function () {
+      run(async function () {
+        var e = $('#q-e', m).value;
+        var p = await api('/products', { method: 'POST', body: { gtin: $('#q-g', m).value.trim() || null, name: $('#q-n', m).value.trim(), price: $('#q-p', m).value, stock: e === '' ? null : e, unit: $('#q-u', m).value, category: $('#q-c', m).value || null, image_url: $('#q-i', m).value || null } });
+        fim(); addProduct(p);
+      });
+    };
+    setTimeout(function () { $('#q-n', m).focus(); }, 50);
+  }
+
+  function bindPdv() {
+    var inp = $('#cod'), sug = $('#sug'), tm;
+    function codeLike(v) { return /^\d{4,}$/.test(v) || /^[A-Za-z0-9\-]{6,}$/.test(v); }
+    inp.onkeydown = function (e) {
+      if (e.key !== 'Enter') return; e.preventDefault();
+      var v = inp.value.trim(); if (!v) return;
+      if (codeLike(v)) { inp.value = ''; sug.hidden = true; byCode(v); return; }
+      run(async function () { var l = (await api('/products?q=' + encodeURIComponent(v))).data; if (l.length === 1) { addProduct(l[0]); inp.value = ''; sug.hidden = true; } });
+    };
+    inp.oninput = function () {
+      clearTimeout(tm); var v = inp.value.trim();
+      if (v.length < 2 || /^\d+$/.test(v)) { sug.hidden = true; return; }
+      tm = setTimeout(function () {
+        run(async function () {
+          var l = (await api('/products?q=' + encodeURIComponent(v))).data; sug.innerHTML = '';
+          if (!l.length) sug.innerHTML = '<button disabled>Nada encontrado</button>';
+          l.forEach(function (p) {
+            var b = document.createElement('button'); b.innerHTML = '<span>' + esc(p.name) + '</span><b>' + brl(p.price) + '</b>';
+            b.onclick = function () { addProduct(p); inp.value = ''; sug.hidden = true; inp.focus(); }; sug.appendChild(b);
+          });
+          sug.hidden = false;
+        });
+      }, 250);
+    };
+    $('#scan').onclick = function () { Scanner.open(function (c) { byCode(c); }, { continuous: true }); };
+    $('#desc').oninput = update; $('#rec').oninput = update;
+    document.querySelectorAll('#pay button').forEach(function (b) {
+      b.onclick = function () {
+        document.querySelectorAll('#pay button').forEach(function (o) { o.classList.remove('sel'); }); b.classList.add('sel');
+        sale.pay = b.dataset.p; $('#dinbox').hidden = sale.pay !== 'dinheiro'; update();
+      };
+    });
+    $('#ent').onchange = function () { $('#entbox').hidden = !this.checked; if (!this.checked) { sale.del = null; sale.quote = null; } update(); };
+    $('#buscar').onclick = function () {
+      var q = $('#addr').value.trim(); if (q.length < 5) return toast('Digite o endereço completo.', true);
+      run(async function () {
+        var r = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=br&accept-language=pt-BR&q=' + encodeURIComponent(q));
+        var l = await r.json(); var box = $('#addrres'); box.innerHTML = l.length ? '' : '<span class="mut">Endereço não encontrado. Inclua cidade e bairro.</span>';
+        l.forEach(function (a) {
+          var b = document.createElement('button'); b.className = 'btn sec sm'; b.style.cssText = 'display:block;width:100%;text-align:left;margin:4px 0;white-space:normal';
+          b.textContent = a.display_name; b.onclick = function () { chooseAddr(a); }; box.appendChild(b);
+        });
+      });
+    };
+    $('#fin').onclick = finalize;
+    $('#cod').focus();
+  }
+
+  function chooseAddr(a) {
+    sale.del = { address: a.display_name, lat: parseFloat(a.lat), lng: parseFloat(a.lon) }; sale.quote = null;
+    $('#addrres').innerHTML = '<b>📍 ' + esc(a.display_name) + '</b>'; $('#quote').textContent = 'Calculando frete...';
+    run(async function () {
+      var q = await api('/delivery-quote', { method: 'POST', body: { lat: sale.del.lat, lng: sale.del.lng } });
+      sale.quote = q; $('#quote').innerHTML = '🏍️ Frete: <b>' + brl(q.price) + '</b> (' + String(q.distance_km).replace('.', ',') + ' km) — pago direto ao motoboy'; update();
+    }).then(function () { if (!sale.quote) $('#quote').textContent = ''; });
+  }
+
+  function confirmPix(payload, amount) {
+    return new Promise(function (res) {
+      var m = modal('<h2>Receber por PIX</h2><div class="total">' + brl(amount) + '</div><div class="qr" id="qr"></div><div class="code" id="pc">' + esc(payload) + '</div><br>' +
+        '<button class="btn sec lg" id="pcp">Copiar código PIX</button><p class="small mut">Mostre o QR ao cliente. Só toque em "Recebi" depois que o valor cair na sua conta.</p>' +
+        '<div class="row"><button class="btn ok grow" id="pok">✅ Recebi o PIX</button><button class="btn sec" id="pno">Cancelar</button></div>');
+      try { var q = qrcode(0, 'M'); q.addData(payload); q.make(); $('#qr', m).innerHTML = q.createSvgTag({ scalable: true, margin: 2 }); } catch (e) {}
+      $('#pcp', m).onclick = function () { if (navigator.clipboard) navigator.clipboard.writeText(payload).then(function () { toast('Copiado!'); }); };
+      $('#pok', m).onclick = function () { closeModal(); res(true); };
+      $('#pno', m).onclick = function () { closeModal(); res(false); };
+    });
+  }
+
+  async function finalize() {
+    var t = totals(), cn = $('#cn').value.trim(), cp = $('#cp').value.trim(), want = $('#ent').checked;
+    var rp = $('#rp').value.trim();
+    if (want && !(rp || cp)) return toast('Informe o WhatsApp do cliente para enviar o código da entrega.', true);
+    $('#fin').disabled = true;
+    try {
+      if (sale.pay === 'pix') {
+        var p = await api('/pix?amount=' + t.total);
+        if (!(await confirmPix(p.payload, t.total))) { update(); return; }
+      }
+      var body = {
+        items: cart.map(function (l) { return { product_id: l.id, qty: l.qty, price: l.price }; }), discount: t.desc, payment_method: sale.pay,
+        customer_name: cn || null, customer_phone: cp || null
+      };
+      if (want) body.delivery = { address: sale.del.address, lat: sale.del.lat, lng: sale.del.lng, recipient_name: $('#rn').value.trim() || null, recipient_phone: rp || null };
+      var o = await api('/sales', { method: 'POST', body: body });
+      cart = []; receipt(o);
+    } catch (e) { toast(e.message, true); update(); }
+  }
+
+  function receipt(o) {
+    var itens = o.items.map(function (i) { return '<tr><td>' + esc(i.name) + '<div class="small mut">' + qtd(i.qty) + ' ' + esc(i.unit) + ' × ' + brl(i.price) + '</div></td><td class="right">' + brl(i.total) + '</td></tr>'; }).join('');
+    var m = modal('<div id="receipt"><h2 style="text-align:center;margin:0">' + esc(o.merchant.name) + '</h2><div class="small mut" style="text-align:center">' + esc(o.merchant.address || '') + (o.merchant.document ? '<br>' + esc(o.merchant.document) : '') + '</div>' +
+      '<hr><b>Comprovante do pedido nº ' + o.number + '</b><div class="small mut">' + new Date(o.created_at).toLocaleString('pt-BR') + (o.customer_name ? ' · ' + esc(o.customer_name) : '') + '</div>' +
+      '<table style="width:100%;margin-top:6px">' + itens + '</table><hr>' +
+      (o.discount > 0 ? '<div class="row" style="justify-content:space-between"><span>Desconto</span><span>− ' + brl(o.discount) + '</span></div>' : '') +
+      '<div class="row" style="justify-content:space-between"><b>Produtos (pago ao comércio)</b><b>' + brl(o.total) + '</b></div>' +
+      (o.delivery_mode === 'entrega' ? '<div class="row" style="justify-content:space-between"><span>Frete (pago direto ao motoboy)</span><span>' + brl(o.delivery_fee) + '</span></div><div class="small mut">Entrega em: ' + esc(o.delivery_address) + '</div><div class="row" style="justify-content:space-between"><b>Total geral</b><b>' + brl(o.grand_total) + '</b></div>' : '') +
+      '<p class="small mut">Pagamento: ' + esc(o.payment_method) + '. Comprovante do pedido — não é documento fiscal.</p></div>' +
+      (o.delivery_code ? '<div class="card" style="background:#ecfdf5"><div class="small">Código de confirmação da entrega</div><div class="big">' + esc(o.delivery_code) + '</div><div class="small mut">Envie ao cliente. O motoboy vai pedir esse código ao entregar.</div>' + (o.wa_link ? '<br><a class="btn zap lg" style="text-align:center;text-decoration:none;display:block" target="_blank" href="' + esc(o.wa_link) + '">💬 Enviar código no WhatsApp</a>' : '<div class="small" style="color:var(--bad)">Sem WhatsApp: passe o código ao cliente.</div>') + '</div>' : '') +
+      '<div class="row"><button class="btn sec grow" id="r-pr">🖨️ Imprimir</button><button class="btn grow" id="r-new">Nova venda</button></div>');
+    $('#r-pr', m).onclick = function () { window.print(); };
+    $('#r-new', m).onclick = function () { closeModal(); go('pdv'); };
+  }
+
+  // =====================================================================
+  // PEDIDOS
+  // =====================================================================
+  var ST = { aguardando_pagamento: ['Aguardando pagamento', 'warn'], pago: ['Pago', 'ok'], em_preparo: ['Em preparo', ''], pronto: ['Pronto', 'ok'], entregue: ['Entregue', 'ok'], cancelado: ['Cancelado', 'bad'], expirado: ['Expirado', 'bad'] };
+  var DS = { aguardando_motoboy: 'Procurando motoboy', aceito: 'Motoboy a caminho', expirado: 'Sem motoboy (expirou)', cancelado: 'Entrega cancelada' };
+  var filtro = '';
+
+  function viewOrders() {
+    $('#view').innerHTML = '<div class="chips" id="chips"></div><div id="list"><div class="mut">Carregando...</div></div>';
+    var chips = [['', 'Todos'], ['aguardando_pagamento', 'Aguardando PIX'], ['pago', 'Pagos'], ['em_preparo', 'Em preparo'], ['pronto', 'Prontos'], ['entregue', 'Entregues']];
+    $('#chips').innerHTML = chips.map(function (c) { return '<button data-f="' + c[0] + '" class="' + (c[0] === filtro ? 'on' : '') + '">' + c[1] + '</button>'; }).join('');
+    document.querySelectorAll('#chips button').forEach(function (b) { b.onclick = function () { filtro = b.dataset.f; viewOrders(); }; });
+    loadOrders(); timer = setInterval(loadOrders, 20000);
+  }
+
+  async function loadOrders() {
+    var el = $('#list'); if (!el) return;
+    try {
+      var r = await api('/orders' + (filtro ? '?status=' + filtro : '')); var l = r.data;
+      el.innerHTML = l.length ? '' : '<div class="card mut">Nenhum pedido por aqui.</div>';
+      l.forEach(function (o) {
+        var s = ST[o.status] || [o.status, ''], c = document.createElement('div'); c.className = 'card';
+        var acts = '';
+        if (o.status === 'aguardando_pagamento') acts = '<button class="btn ok sm" data-a="pay">✅ Confirmar pagamento recebido</button> <button class="btn bad sm" data-a="cancel">Cancelar</button>';
+        else if (o.status === 'pago') acts = '<button class="btn sm" data-a="em_preparo">Iniciar preparo</button> <button class="btn bad sm" data-a="cancel">Cancelar</button>';
+        else if (o.status === 'em_preparo') acts = '<button class="btn sm" data-a="pronto">Pronto</button>';
+        else if (o.status === 'pronto' && o.delivery_mode === 'retirada') acts = '<button class="btn ok sm" data-a="entregue">Entregue ao cliente</button>';
+        if (o.delivery_mode === 'entrega' && (o.delivery_status === 'expirado' || o.delivery_status === 'cancelado') && ['pago', 'em_preparo', 'pronto'].indexOf(o.status) >= 0) acts += ' <button class="btn sec sm" data-a="redispatch">🏍️ Chamar motoboy de novo</button>';
+        c.innerHTML = '<div class="row" style="justify-content:space-between"><b>#' + o.number + ' · ' + (o.channel === 'app' ? '📱 App' : '🧾 Balcão') + '</b><span class="badge ' + s[1] + '">' + s[0] + '</span></div>' + (o.informed_paid && o.status === 'aguardando_pagamento' ? '<div class="badge ok" style="margin-top:4px">💬 Cliente avisou que pagou — confira no banco</div>' : '') +
+          '<div class="small mut">' + new Date(o.created_at).toLocaleString('pt-BR') + (o.customer_name ? ' · ' + esc(o.customer_name) : '') + '</div>' +
+          '<div class="small" style="margin:6px 0">' + o.items.map(function (i) { return qtd(i.qty) + '× ' + esc(i.name); }).join(', ') + '</div>' +
+          '<div class="row" style="justify-content:space-between"><span>Produtos <b>' + brl(o.total) + '</b></span>' + (o.delivery_mode === 'entrega' ? '<span class="small">🏍️ frete ' + brl(o.delivery_fee) + ' · ' + esc(DS[o.delivery_status] || (o.status === 'entregue' ? 'Entregue' : 'Aguardando pagamento')) + '</span>' : '<span class="small mut">Retirada na loja</span>') + '</div>' +
+          (o.status === 'aguardando_pagamento' && o.expires_at ? '<div class="small mut">Expira às ' + new Date(o.expires_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + '</div>' : '') +
+          '<div class="row" style="margin-top:8px">' + acts + ' <button class="btn sec sm" data-a="ver">Comprovante</button></div>';
+        c.querySelectorAll('[data-a]').forEach(function (b) { b.onclick = function () { orderAct(o, b.dataset.a); }; });
+        el.appendChild(c);
+      });
+    } catch (e) { el.innerHTML = '<div class="card" style="color:var(--bad)">' + esc(e.message) + '</div>'; }
+  }
+
+  function orderAct(o, a) {
+    run(async function () {
+      if (a === 'ver') { receipt(await api('/orders/' + o.id)); return; }
+      if (a === 'pay') { if (!confirm('Confirma que o PIX de ' + brl(o.total) + ' caiu na sua conta? A entrega será liberada para os motoboys.')) return; await api('/orders/' + o.id + '/confirm-payment', { method: 'POST' }); toast('Pagamento confirmado!'); }
+      else if (a === 'cancel') { if (!confirm('Cancelar este pedido?')) return; await api('/orders/' + o.id + '/cancel', { method: 'POST' }); toast('Pedido cancelado.'); }
+      else if (a === 'redispatch') { await api('/orders/' + o.id + '/redispatch', { method: 'POST' }); toast('Entrega lançada de novo.'); }
+      else { await api('/orders/' + o.id + '/status', { method: 'POST', body: { status: a } }); toast('Atualizado.'); }
+      loadOrders();
+    });
+  }
+
+  // =====================================================================
+  // PRODUTOS
+  // =====================================================================
+  function viewProds() {
+    $('#view').innerHTML = '<div class="card"><div class="row"><input id="pq" class="grow" placeholder="Buscar por nome ou código de barras"><button class="btn sec" id="pscan">📷</button><button class="btn" id="pnew">+ Novo</button></div>' +
+      '<div class="row" style="margin-top:8px"><button class="btn sec sm" id="pimp">📥 Importar planilha (CSV)</button><input type="file" id="pfile" accept=".csv,text/csv,.txt" hidden><span class="small mut">Colunas: codigo_barras; preco; estoque (o nome é opcional: vem do catálogo)</span></div></div><div id="plist"></div>';
+    var tm; $('#pq').oninput = function () { clearTimeout(tm); tm = setTimeout(loadProds, 250); };
+    $('#pnew').onclick = function () { prodForm(null); };
+    $('#pscan').onclick = function () {
+      Scanner.open(function (c) { run(async function () { try { prodForm(await api('/products/code/' + encodeURIComponent(c))); } catch (e) { if (e.status === 404) prodForm({ gtin: c }); else throw e; } }); });
+    };
+    $('#pimp').onclick = function () { $('#pfile').click(); };
+    $('#pfile').onchange = function () { if (this.files[0]) importCsv(this.files[0]); this.value = ''; };
+    loadProds();
+  }
+
+  async function loadProds() {
+    var el = $('#plist'); if (!el) return;
+    run(async function () {
+      var r = await api('/products?q=' + encodeURIComponent($('#pq').value.trim())); el.innerHTML = '';
+      if (!r.data.length) el.innerHTML = '<div class="card mut">Nenhum produto. Toque em "+ Novo" ou importe uma planilha.</div>';
+      r.data.forEach(function (p) {
+        var c = document.createElement('div'); c.className = 'card'; c.style.cursor = 'pointer';
+        c.innerHTML = '<div class="row" style="justify-content:space-between"><b>' + esc(p.name) + '</b><b>' + brl(p.price) + (p.unit === 'kg' ? '/kg' : '') + '</b></div><div class="small mut">' + esc(p.gtin || p.sku || 'sem código') + ' · ' + (p.stock == null ? 'estoque não controlado' : 'estoque ' + qtd(p.stock)) + (p.active ? '' : ' · INATIVO') + '</div>';
+        c.onclick = function () { prodForm(p); }; el.appendChild(c);
+      });
+      if (r.last_page > 1) el.insertAdjacentHTML('beforeend', '<p class="small mut">Mostrando 30 de ' + r.total + '. Use a busca para achar os demais.</p>');
+    });
+  }
+
+  function prodForm(p) {
+    p = p || {}; var novo = !p.id;
+    var m = modal(
+      '<h2>' + (novo ? 'Novo produto' : 'Editar produto') + '</h2>' +
+      (novo ? '<label>Buscar produto no catálogo (recomendado para supermercado/autopeças)</label><div class="sug"><input id="p-cq" placeholder="Digite o nome, a marca ou o código de barras..." autocomplete="off"><div class="sug-list" id="p-cqs" hidden></div></div><p class="small mut" style="margin:4px 0 10px">Achou? Toque para preencher nome e foto sozinho — só falta o preço. Não achou? Bipe o código abaixo ou digite o nome à mão.</p><div style="border-top:1px dashed var(--line);margin:10px 0"></div>' : '') +
+      '<label>Código de barras</label><div class="row"><input id="p-g" class="grow" inputmode="numeric" value="' + esc(p.gtin || '') + '"><button class="btn sec" id="p-sc">📷</button></div><div class="small mut" id="p-hint"></div>' +
+      '<input type="hidden" id="p-i" value="' + esc(p.image_url || '') + '"><input type="hidden" id="p-cid" value="' + esc(p.catalog_product_id || '') + '">' +
+      '<div id="p-prev" style="margin:8px 0">' + (p.image_url ? '<img src="' + esc(p.image_url) + '" alt="" style="height:64px;border-radius:8px">' : '') + '</div>' +
+      '<label>Nome' + (novo ? ' (deixe em branco se escolheu um produto do catálogo acima)' : ' *') + '</label><input id="p-n" value="' + esc(p.name || '') + '"><div class="row"><div class="grow"><label>Preço *</label><input id="p-p" type="number" step="0.01" min="0" inputmode="decimal" value="' + (p.price == null ? '' : p.price) + '"></div>' +
+      '<div class="grow"><label>Estoque</label><input id="p-e" type="number" step="0.001" inputmode="decimal" placeholder="vazio = não controlar" value="' + (p.stock == null ? '' : p.stock) + '"></div></div>' +
+      '<div class="row"><div class="grow"><label>Vendido por</label><select id="p-u"><option value="un"' + (p.unit !== 'kg' ? ' selected' : '') + '>Unidade</option><option value="kg"' + (p.unit === 'kg' ? ' selected' : '') + '>Quilo (kg)</option></select></div>' +
+      '<div class="grow"><label>Categoria</label><input id="p-c" value="' + esc(p.category || '') + '"></div></div><div class="row"><div class="grow"><label>Código interno (SKU)</label><input id="p-s" value="' + esc(p.sku || '') + '"></div>' +
+      '<label class="row" style="margin-top:22px"><input type="checkbox" id="p-a" style="width:auto"' + (p.active === false ? '' : ' checked') + '> Ativo</label></div><br>' +
+      '<div class="row"><button class="btn ok grow" id="p-ok">Salvar</button>' + (novo ? '' : '<button class="btn bad" id="p-del">Excluir</button>') + '<button class="btn sec" id="p-x">Fechar</button></div>');
+    var ui = { name: $('#p-n', m), cat: $('#p-c', m), img: $('#p-i', m), hint: $('#p-hint', m) };
+
+    function preview() {
+      var url = $('#p-i', m).value;
+      $('#p-prev', m).innerHTML = url ? '<img src="' + esc(url) + '" alt="" style="height:64px;border-radius:8px">' : '';
+    }
+    function escolherDoCatalogo(c) {
+      $('#p-n', m).value = c.name; $('#p-c', m).value = c.category || ''; $('#p-i', m).value = c.image_url || ''; $('#p-cid', m).value = c.id;
+      $('#p-hint', m).textContent = '✔ Produto do catálogo selecionado — confira o nome e complete preço/estoque.';
+      if (c.gtin && !$('#p-g', m).value.trim()) $('#p-g', m).value = c.gtin;
+      preview();
+    }
+
+    if (novo) {
+      var cqTimer, cq = $('#p-cq', m), cqs = $('#p-cqs', m);
+      cq.oninput = function () {
+        clearTimeout(cqTimer); var v = cq.value.trim();
+        if (v.length < 2) { cqs.hidden = true; return; }
+        cqTimer = setTimeout(function () {
+          run(async function () {
+            var lista = await api('/catalog-search?q=' + encodeURIComponent(v));
+            cqs.innerHTML = '';
+            if (!lista.length) { cqs.innerHTML = '<button type="button" disabled>Nada encontrado — cadastre manualmente abaixo</button>'; }
+            lista.forEach(function (c) {
+              var b = document.createElement('button'); b.type = 'button';
+              b.innerHTML = (c.image_url ? '<img src="' + esc(c.image_url) + '" alt="" style="height:28px;border-radius:4px;margin-right:6px;vertical-align:middle">' : '') + esc(c.name) + (c.brand ? ' <span class="mut">(' + esc(c.brand) + ')</span>' : '');
+              b.onclick = function () { escolherDoCatalogo(c); cqs.hidden = true; cq.value = c.name; };
+              cqs.appendChild(b);
+            });
+            cqs.hidden = false;
+          });
+        }, 300);
+      };
+    }
+
+    $('#p-i', m).addEventListener('change', preview);
+    $('#p-sc', m).onclick = function () { Scanner.open(function (c) { $('#p-g', m).value = c; if (novo) suggest(c, ui); }); };
+    $('#p-g', m).onchange = function () { if (novo) suggest(this.value, ui); };
+    if (novo && p.gtin) suggest(p.gtin, ui);
+    $('#p-x', m).onclick = closeModal;
+    $('#p-ok', m).onclick = function () {
+      run(async function () {
+        var e = $('#p-e', m).value;
+        var body = { gtin: $('#p-g', m).value.trim() || null, sku: $('#p-s', m).value.trim() || null, name: $('#p-n', m).value.trim() || null, price: $('#p-p', m).value, stock: e === '' ? null : e, unit: $('#p-u', m).value, category: $('#p-c', m).value.trim() || null, image_url: $('#p-i', m).value || null, catalog_product_id: $('#p-cid', m).value || null, active: $('#p-a', m).checked };
+        await api(novo ? '/products' : '/products/' + p.id, { method: novo ? 'POST' : 'PUT', body: body }); closeModal(); toast('Produto salvo.'); loadProds();
+      });
+    };
+    if (!novo) $('#p-del', m).onclick = function () { if (confirm('Excluir este produto?')) run(async function () { await api('/products/' + p.id, { method: 'DELETE' }); closeModal(); loadProds(); }); };
+  }
+
+  function parseCsv(text) {
+    var first = text.split(/\r?\n/)[0] || '', sep = (first.match(/;/g) || []).length >= (first.match(/,/g) || []).length ? ';' : ',';
+    var rows = [], row = [], cur = '', q = false;
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      if (q) { if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === sep) { row.push(cur); cur = ''; }
+      else if (ch === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; }
+      else if (ch !== '\r') cur += ch;
+    }
+    if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+    return rows.filter(function (r) { return r.some(function (c) { return c.trim() !== ''; }); });
+  }
+  function num(v) { v = String(v == null ? '' : v).trim().replace(/[R$\s]/g, ''); if (v === '') return null; if (v.indexOf(',') >= 0) v = v.replace(/\./g, '').replace(',', '.'); return v; }
+
+  function importCsv(file) {
+    var rd = new FileReader();
+    rd.onload = function () {
+      var rows = parseCsv(String(rd.result).replace(/^\uFEFF/, '')); if (rows.length < 2) return toast('Planilha vazia.', true);
+      var h = rows[0].map(function (x) { return x.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); });
+      function idx(names) { for (var i = 0; i < names.length; i++) { var k = h.indexOf(names[i]); if (k >= 0) return k; } return -1; }
+      var ig = idx(['codigo_barras', 'gtin', 'ean', 'codigo de barras', 'barras']), is = idx(['sku', 'codigo', 'codigo interno']), inn = idx(['nome', 'descricao', 'produto']),
+        ip = idx(['preco', 'preco venda', 'valor']), ie = idx(['estoque', 'quantidade', 'qtd']), iu = idx(['unidade', 'un']), ic = idx(['categoria', 'grupo']);
+      if (ip < 0 || (inn < 0 && ig < 0)) return toast('A planilha precisa ter a coluna "preco" e "codigo_barras" ou "nome".', true);
+      var items = rows.slice(1).map(function (r) {
+        var u = iu >= 0 ? String(r[iu] || '').trim().toLowerCase() : 'un';
+        return { gtin: ig >= 0 ? (r[ig] || '').replace(/\D/g, '') || null : null, sku: is >= 0 ? (r[is] || '').trim() || null : null, name: inn >= 0 ? (r[inn] || '').trim() : '', price: num(r[ip]), stock: ie >= 0 ? num(r[ie]) : null, unit: (u === 'kg' || u === 'quilo') ? 'kg' : 'un', category: ic >= 0 ? (r[ic] || '').trim() || null : null };
+      });
+      if (!confirm('Importar ' + items.length + ' produtos? Os que já existirem (mesmo código) serão atualizados.')) return;
+      run(async function () {
+        var c = 0, u = 0, fc = 0, errs = [];
+        for (var i = 0; i < items.length; i += 500) {
+          toast('Importando ' + Math.min(i + 500, items.length) + ' de ' + items.length + '...');
+          var r = await api('/products/import', { method: 'POST', body: { items: items.slice(i, i + 500) } });
+          c += r.created; u += r.updated; fc += r.from_catalog || 0; r.errors.forEach(function (e) { errs.push('linha ' + (e.row + i + 1) + ': ' + e.message); });
+        }
+        modal('<h2>Importação concluída</h2><p>✅ ' + c + ' novos · 🔄 ' + u + ' atualizados · ⚠️ ' + errs.length + ' com erro</p>' + (fc ? '<p class="small mut">🏷️ ' + fc + ' nomes preenchidos pelo catálogo de códigos de barras.</p>' : '') + (errs.length ? '<div class="small" style="max-height:200px;overflow:auto">' + errs.slice(0, 40).map(esc).join('<br>') + '</div>' : '') + '<br><button class="btn lg" id="ok-imp">Fechar</button>');
+        $('#ok-imp').onclick = function () { closeModal(); loadProds(); };
+      });
+    };
+    rd.readAsText(file);
+  }
+
+  // =====================================================================
+  // MINHA LOJA
+  // =====================================================================
+  function viewLoja() {
+    var avisos = [];
+    if (!me.lat || !me.lng) avisos.push('Falta a localização da loja (necessária para calcular o frete).');
+    if (!me.pix_key) avisos.push('Falta a chave PIX (para receber por PIX no PDV e nos pedidos do app).');
+    $('#view').innerHTML = (avisos.length ? '<div class="card" style="background:#fffbeb;border-color:#fcd34d">⚠️ ' + avisos.join('<br>⚠️ ') + '</div>' : '') +
+      '<form class="card" id="f-loja"><h2>Dados da loja</h2><label>Nome da loja</label><input name="name" required value="' + esc(me.name) + '"><div class="row"><div class="grow"><label>CNPJ/CPF</label><input name="document" value="' + esc(me.document || '') + '"></div><div class="grow"><label>Categoria</label><input name="category" placeholder="Mercado, autopeças..." value="' + esc(me.category || '') + '"></div></div>' +
+      '<div class="row"><div class="grow"><label>WhatsApp</label><input name="whatsapp" type="tel" value="' + esc(me.whatsapp || '') + '"></div><div class="grow"><label>Telefone</label><input name="phone" type="tel" value="' + esc(me.phone || '') + '"></div></div>' +
+      '<label>Endereço (de onde o motoboy coleta)</label><input name="address" value="' + esc(me.address || '') + '"><div class="row" style="margin-top:6px"><button type="button" class="btn sec sm" id="gps">📍 Usar minha localização agora (estou na loja)</button><span class="small mut" id="coord">' + (me.lat ? 'Local salvo: ' + me.lat.toFixed(5) + ', ' + me.lng.toFixed(5) : 'Sem localização') + '</span></div>' +
+      '<h2 style="margin-top:16px">PIX da loja</h2><div class="row"><div class="grow"><label>Tipo da chave</label><select name="pix_key_type">' + [['', '—'], ['cpf', 'CPF'], ['cnpj', 'CNPJ'], ['telefone', 'Celular'], ['email', 'E-mail'], ['aleatoria', 'Chave aleatória']].map(function (t) { return '<option value="' + t[0] + '"' + (me.pix_key_type === t[0] ? ' selected' : '') + '>' + t[1] + '</option>'; }).join('') + '</select></div>' +
+      '<div class="grow"><label>Chave PIX</label><input name="pix_key" value="' + esc(me.pix_key || '') + '"></div></div>' +
+      '<h2 style="margin-top:16px">Entregas</h2><label class="row"><input type="checkbox" name="delivers" style="width:auto"' + (me.delivers ? ' checked' : '') + '> Minha loja faz entregas por motoboy</label>' +
+      '<label>Minutos para o cliente pagar o PIX (pedidos do app)</label><input name="payment_minutes" type="number" min="5" max="240" value="' + (me.payment_minutes || 30) + '"><br><button class="btn lg">Salvar</button></form>';
+    var coords = { lat: me.lat, lng: me.lng };
+    $('#gps').onclick = function () {
+      if (!navigator.geolocation) return toast('Seu aparelho não informa a localização.', true);
+      navigator.geolocation.getCurrentPosition(function (p) { coords = { lat: p.coords.latitude, lng: p.coords.longitude }; $('#coord').textContent = 'Local capturado: ' + coords.lat.toFixed(5) + ', ' + coords.lng.toFixed(5) + ' (toque em Salvar)'; }, function () { toast('Não consegui pegar a localização. Libere a permissão.', true); }, { enableHighAccuracy: true, timeout: 15000 });
+    };
+    $('#f-loja').onsubmit = function (e) {
+      e.preventDefault(); var f = e.target;
+      run(async function () {
+        var body = { name: f.name.value.trim(), document: f.document.value.trim() || null, category: f.category.value.trim() || null, whatsapp: f.whatsapp.value.trim() || null, phone: f.phone.value.trim() || null, address: f.address.value.trim() || null, lat: coords.lat || null, lng: coords.lng || null, delivers: f.delivers.checked, payment_minutes: parseInt(f.payment_minutes.value, 10) || 30 };
+        if (f.pix_key.value.trim()) { body.pix_key_type = f.pix_key_type.value || null; body.pix_key = f.pix_key.value.trim(); } else { body.pix_key = null; body.pix_key_type = null; }
+        me = await api('/me', { method: 'PUT', body: body }); toast('Loja salva.'); shell(); go('loja');
+      });
+    };
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+@extends('layouts.app') @section('content')<div class="card"><h1>Entrar</h1><form method="post">@csrf<label>E-mail</label><input name="email" type="email" required><label>Senha</label><input name="password" type="password" required><button>Entrar</button></form></div>@endsection
