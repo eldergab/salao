@@ -7,19 +7,33 @@ use App\Models\Professional;
 use App\Models\Service;
 use App\Models\Product;
 use App\Models\User;
-use App\Models\Salon;
 use App\Services\BookingService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class PanelController extends Controller
 {
-    public function dashboard(Request $r)
+    private function salonId(Request $request): int
     {
-        $id = $r->user()->salon_id;
+        return (int) $request->attributes->get('salon_id');
+    }
+
+    private function salonClients(int $salonId)
+    {
+        return User::whereHas('salons', function ($query) use ($salonId) {
+            $query->where('salons.id', $salonId)
+                ->where('salon_user.role', 'client')
+                ->where('salon_user.is_active', true);
+        });
+    }
+
+    public function dashboard(Request $request)
+    {
+        $id = $this->salonId($request);
 
         return view('panel.dashboard', [
-            'salon' => $r->user()->salon,
+            'salon' => $request->attributes->get('current_salon'),
             'today' => Appointment::where('salon_id', $id)
                 ->whereDate('starts_at', today())
                 ->with(['client', 'professional', 'service'])
@@ -36,11 +50,11 @@ class PanelController extends Controller
         ]);
     }
 
-    public function professionals(Request $r)
+    public function professionals(Request $request)
     {
-        $id = $r->user()->salon_id;
+        $id = $this->salonId($request);
 
-        if ($r->isMethod('get')) {
+        if ($request->isMethod('get')) {
             return view('panel.resource', [
                 'title' => 'Profissionais',
                 'items' => Professional::where('salon_id', $id)->paginate(25),
@@ -52,22 +66,22 @@ class PanelController extends Controller
             ]);
         }
 
-        $d = $r->validate([
+        $data = $request->validate([
             'name' => 'required|string|max:150',
             'email' => 'nullable|email',
             'phone' => 'nullable|string|max:30',
         ]);
 
-        Professional::create($d + ['salon_id' => $id]);
+        Professional::create($data + ['salon_id' => $id]);
 
         return back()->with('success', 'Profissional cadastrado.');
     }
 
-    public function services(Request $r)
+    public function services(Request $request)
     {
-        $id = $r->user()->salon_id;
+        $id = $this->salonId($request);
 
-        if ($r->isMethod('get')) {
+        if ($request->isMethod('get')) {
             return view('panel.resource', [
                 'title' => 'Serviços',
                 'items' => Service::where('salon_id', $id)->paginate(25),
@@ -79,27 +93,28 @@ class PanelController extends Controller
             ]);
         }
 
-        $d = $r->validate([
+        $data = $request->validate([
             'name' => 'required|string|max:150',
             'duration_minutes' => 'required|integer|min:5|max:600',
             'price_cents' => 'required|integer|min:0',
         ]);
 
-        Service::create($d + ['salon_id' => $id, 'active' => true]);
+        Service::create($data + [
+            'salon_id' => $id,
+            'active' => true,
+        ]);
 
         return back()->with('success', 'Serviço cadastrado.');
     }
 
-    public function clients(Request $r)
+    public function clients(Request $request)
     {
-        $id = $r->user()->salon_id;
+        $id = $this->salonId($request);
 
-        if ($r->isMethod('get')) {
+        if ($request->isMethod('get')) {
             return view('panel.resource', [
                 'title' => 'Clientes',
-                'items' => User::where('salon_id', $id)
-                    ->where('role', 'client')
-                    ->paginate(25),
+                'items' => $this->salonClients($id)->paginate(25),
                 'fields' => [
                     'name' => 'Nome',
                     'email' => 'E-mail',
@@ -108,44 +123,66 @@ class PanelController extends Controller
             ]);
         }
 
-        $d = $r->validate([
+        $data = $request->validate([
             'name' => 'required|string|max:150',
             'email' => 'required|email|max:190',
         ]);
 
-        User::firstOrCreate(
-            [
-                'salon_id' => $id,
-                'email' => $d['email'],
-                'role' => 'client',
-            ],
-            [
-                'name' => $d['name'],
-                'password' => Str::random(48),
-                'is_active' => true,
-            ]
-        );
+        $user = User::where('email', $data['email'])->first();
 
-        return back()->with('success', 'Cliente cadastrado.');
+        if ($user && $user->isPlatformAdmin()) {
+            return back()->withErrors([
+                'email' => 'Esta conta não pode ser cadastrada como cliente.'
+            ]);
+        }
+
+        if (!$user) {
+            $user = User::create([
+                'salon_id' => $id,
+                'name' => $data['name'],
+                'email' => $data['email'],
+                'password' => Str::random(48),
+                'role' => 'client',
+                'is_active' => true,
+            ]);
+        }
+
+        $membership = DB::table('salon_user')
+            ->where('salon_id', $id)
+            ->where('user_id', $user->id)
+            ->first();
+
+        if (!$membership) {
+            DB::table('salon_user')->insert([
+                'salon_id' => $id,
+                'user_id' => $user->id,
+                'role' => 'client',
+                'is_active' => true,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        } elseif ($membership->role !== 'client') {
+            return back()->withErrors([
+                'email' => 'Esta conta já possui outro perfil neste salão.'
+            ]);
+        }
+
+        return back()->with('success', 'Cliente vinculado ao salão.');
     }
 
-    public function products(Request $r)
+    public function products(Request $request)
     {
-        $id = $r->user()->salon_id;
+        $id = $this->salonId($request);
 
-        if ($r->isMethod('get')) {
+        if ($request->isMethod('get')) {
             return view('panel.resource', [
                 'title' => 'Estoque',
                 'items' => Product::where('salon_id', $id)->paginate(25),
-
-                // Colunas exibidas na lista, incluindo o SKU gerado.
                 'fields' => [
                     'name' => 'Produto',
                     'sku' => 'SKU',
                     'quantity' => 'Quantidade',
                 ],
-
-                // Campos do formulário: SKU não é solicitado ao usuário.
                 'formFields' => [
                     'name' => 'Produto',
                     'quantity' => 'Quantidade',
@@ -154,14 +191,13 @@ class PanelController extends Controller
             ]);
         }
 
-        $d = $r->validate([
+        $data = $request->validate([
             'name' => 'required|string|max:150',
             'quantity' => 'required|numeric|min:0',
             'minimum_quantity' => 'required|numeric|min:0',
         ]);
 
-        // O model gera o SKU automaticamente após a criação.
-        Product::create($d + [
+        Product::create($data + [
             'salon_id' => $id,
             'active' => true,
             'cost_cents' => 0,
@@ -170,29 +206,25 @@ class PanelController extends Controller
         return back()->with('success', 'Produto cadastrado com SKU automático.');
     }
 
-    public function appointments(Request $r, BookingService $b)
+    public function appointments(Request $request, BookingService $booking)
     {
-        $id = $r->user()->salon_id;
+        $id = $this->salonId($request);
 
-        if ($r->isMethod('get')) {
+        if ($request->isMethod('get')) {
             return view('panel.appointments', [
                 'items' => Appointment::where('salon_id', $id)
                     ->with(['client', 'professional', 'service'])
                     ->latest('starts_at')
                     ->paginate(30),
-                'clients' => User::where('salon_id', $id)
-                    ->where('role', 'client')
-                    ->get(),
+                'clients' => $this->salonClients($id)->get(),
                 'professionals' => Professional::where('salon_id', $id)
-                    ->where('active', true)
-                    ->get(),
+                    ->where('active', true)->get(),
                 'services' => Service::where('salon_id', $id)
-                    ->where('active', true)
-                    ->get(),
+                    ->where('active', true)->get(),
             ]);
         }
 
-        $d = $r->validate([
+        $data = $request->validate([
             'client_id' => 'required|integer',
             'professional_id' => 'required|integer',
             'service_id' => 'required|integer',
@@ -201,29 +233,29 @@ class PanelController extends Controller
         ]);
 
         abort_unless(
-            User::where('salon_id', $id)
-                ->where('role', 'client')
-                ->whereKey($d['client_id'])
-                ->exists(),
+            $this->salonClients($id)->whereKey($data['client_id'])->exists(),
             404
         );
 
-        $b->book($id, $d, $r->header('Idempotency-Key'));
+        $booking->book($id, $data, $request->header('Idempotency-Key'));
 
         return back()->with('success', 'Agendamento criado.');
     }
 
-    public function appointmentStatus(Request $r, Appointment $appointment)
+    public function appointmentStatus(Request $request, Appointment $appointment)
     {
-        abort_unless($appointment->salon_id === $r->user()->salon_id, 404);
+        abort_unless(
+            (int) $appointment->salon_id === $this->salonId($request),
+            404
+        );
 
-        $d = $r->validate([
+        $data = $request->validate([
             'status' => 'required|in:completed,cancelled,no_show',
         ]);
 
         abort_unless($appointment->status === 'confirmed', 422);
 
-        $appointment->update($d);
+        $appointment->update($data);
 
         return back()->with('success', 'Status atualizado.');
     }
