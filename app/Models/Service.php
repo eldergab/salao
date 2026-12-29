@@ -1,0 +1,1 @@
+<?php namespace App\Models; use Illuminate\Database\Eloquent\Model; class Service extends Model {protected $fillable=['salon_id','name','description','duration_minutes','price_cents','active']; protected function casts():array{return ['active'=>'boolean'];} public function getPriceAttribute():string{return number_format($this->price_cents/100,2,',','.');}}

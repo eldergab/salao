@@ -1,0 +1,13 @@
+# Portão de liberação para produção
+- [ ] APP_DEBUG=false, APP_KEY exclusiva e HTTPS obrigatório
+- [ ] Document root em public/ e `.env` privado
+- [ ] Banco de produção com usuário de privilégio mínimo
+- [ ] Backup automático e restauração testada
+- [ ] Testes automatizados em MySQL/MariaDB
+- [ ] Testes negativos de isolamento entre tenants em todas as rotas
+- [ ] Teste de concorrência no agendamento
+- [ ] Recuperação/verificação de e-mail e MFA para admin central
+- [ ] Auditoria, rate limiting e alertas
+- [ ] Processos LGPD (base legal, consentimento quando aplicável, acesso, exportação, correção, exclusão, retenção)
+- [ ] Pagamentos/webhooks em sandbox e conciliação testada
+- [ ] Revisão de segurança e aceite formal

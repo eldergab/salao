@@ -1,0 +1,1 @@
+<?php namespace App\Http\Middleware; use Closure; use Illuminate\Http\Request; class SalonAccess {public function handle(Request $r,Closure $next){$u=$r->user();abort_unless($u && $u->salon_id && $u->is_active && $u->salon?->status==='active',403);return $next($r);}}

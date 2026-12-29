@@ -1,0 +1,1 @@
+<?php namespace App\Models; use Illuminate\Database\Eloquent\Model; class Professional extends Model {protected $fillable=['salon_id','name','email','phone','specialties','commission_percent','active']; protected function casts():array{return ['specialties'=>'array','commission_percent'=>'decimal:2','active'=>'boolean'];}}

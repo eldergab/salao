@@ -1,0 +1,1 @@
+@extends('layouts.app') @section('content')<div class="card"><h1>Gestão inteligente para salões de beleza</h1><p>Agenda, equipe, clientes e estoque em um ambiente separado para cada salão.</p><a class="btn" href="{{route('register')}}">Cadastrar meu salão</a> <a class="btn" href="{{route('login')}}">Entrar</a></div>@endsection
