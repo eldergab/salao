@@ -21,3 +21,18 @@ Route::middleware(['auth','salon'])->prefix('painel')->name('panel.')->group(fun
  Route::patch('/agendamentos/{appointment}/status',[PanelController::class,'appointmentStatus'])->name('appointments.status');
 });
 Route::middleware(['auth','platform'])->prefix('plataforma')->name('platform.')->group(function(){Route::get('/',[PlatformController::class,'index'])->name('dashboard');Route::get('/saloes',[PlatformController::class,'salons'])->name('salons');Route::patch('/saloes/{salon}',[PlatformController::class,'toggle'])->name('salons.toggle');});
+
+// Módulo Financeiro — Bloco 1
+Route::middleware(['auth', 'salon'])
+    ->prefix('painel/financeiro')
+    ->name('panel.finance.')
+    ->controller(\App\Http\Controllers\FinanceController::class)
+    ->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/contas', 'storeAccount')->name('accounts.store');
+        Route::post('/categorias', 'storeCategory')->name('categories.store');
+        Route::post('/formas-pagamento', 'storePaymentMethod')->name('payment-methods.store');
+        Route::post('/lancamentos', 'storeTransaction')->name('transactions.store');
+        Route::post('/transferencias', 'storeTransfer')->name('transfers.store');
+        Route::post('/transferencias/{transfer}/estornar', 'reverseTransfer')->name('transfers.reverse');
+    });

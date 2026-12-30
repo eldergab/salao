@@ -165,6 +165,7 @@
                     <a href="{{ route('panel.clientes.index') }}">Clientes</a>
                     <a href="{{ route('panel.produtos.index') }}">Estoque</a>
                     <a href="{{ route('panel.agendamentos.index') }}">Agenda</a>
+                    <a href="{{ route('panel.finance.index') }}">Financeiro</a>
                 @else
                     <a href="{{ route('public.salons.index') }}">Salões</a>
                 @endif
