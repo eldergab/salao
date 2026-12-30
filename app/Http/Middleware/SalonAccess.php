@@ -23,10 +23,17 @@ class SalonAccess
 
         $salon = Salon::find($salonId);
 
+        $hasOwnerAccess = $user->salons()
+            ->where('salons.id', $salonId)
+            ->wherePivot('role', 'salon_owner')
+            ->wherePivot('is_active', true)
+            ->where('salons.status', 'active')
+            ->exists();
+
         abort_unless(
             $salon &&
             $salon->status === 'active' &&
-            $user->hasActiveSalonMembership($salonId),
+            $hasOwnerAccess,
             403
         );
 

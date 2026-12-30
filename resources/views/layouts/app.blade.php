@@ -1,34 +1,41 @@
-
 <!doctype html>
 <html lang="pt-BR">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'Lume Beleza')</title>
+    <title>@yield('title', 'SaaS +')</title>
 
     <style>
         body {
             font: 16px system-ui;
             margin: 0;
-            background: #f6f4fa;
-            color: #262238;
+            background: #f2f6fc;
+            color: #202b3c;
         }
 
         header {
-            background: #29243d;
+            background: #123b70;
             color: white;
             padding: 18px 4%;
             display: flex;
             justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
         }
 
         a {
-            color: #68509c;
+            color: #1769aa;
         }
 
         header a {
             color: white;
             margin: 0 8px;
+            text-decoration: none;
+        }
+
+        header a:hover {
+            text-decoration: underline;
         }
 
         .wrap {
@@ -39,7 +46,7 @@
 
         .card {
             background: white;
-            border: 1px solid #e8e3ef;
+            border: 1px solid #dce6f2;
             border-radius: 12px;
             padding: 20px;
             margin: 16px 0;
@@ -54,7 +61,7 @@
         .stat {
             font-size: 28px;
             font-weight: bold;
-            color: #68509c;
+            color: #1769aa;
         }
 
         input, select, textarea {
@@ -62,19 +69,23 @@
             width: 100%;
             padding: 10px;
             margin: 6px 0 14px;
-            border: 1px solid #ccc;
+            border: 1px solid #cbd5e1;
             border-radius: 7px;
             box-sizing: border-box;
         }
 
         button, .btn {
-            background: #68509c;
+            background: #1769aa;
             color: white;
             padding: 10px 14px;
             border: 0;
             border-radius: 7px;
             text-decoration: none;
             cursor: pointer;
+        }
+
+        button:hover, .btn:hover {
+            background: #10548c;
         }
 
         table {
@@ -96,24 +107,66 @@
         .muted {
             color: #777;
         }
+
+        nav {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        nav form {
+            margin: 0;
+        }
+
+        @media (max-width: 700px) {
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            nav {
+                gap: 10px;
+            }
+
+            header a {
+                margin: 0;
+            }
+        }
     </style>
 </head>
 
 <body>
     <header>
-        <b>LUME BELEZA</b>
+        <b>SaaS +</b>
 
         <nav>
             @auth
-                @if(auth()->user()->isPlatformAdmin())
+                @php
+                    $user = auth()->user();
+                    $currentSalonId = (int) session('current_salon_id');
+
+                    $canAccessSalonPanel = !$user->isPlatformAdmin()
+                        && $currentSalonId > 0
+                        && $user->salons()
+                            ->where('salons.id', $currentSalonId)
+                            ->wherePivot('role', 'salon_owner')
+                            ->wherePivot('is_active', true)
+                            ->where('salons.status', 'active')
+                            ->exists();
+                @endphp
+
+                @if($user->isPlatformAdmin())
                     <a href="{{ route('platform.dashboard') }}">Plataforma</a>
-                @else
+                @elseif($canAccessSalonPanel)
                     <a href="{{ route('panel.dashboard') }}">Painel</a>
                     <a href="{{ route('panel.profissionais.index') }}">Profissionais</a>
                     <a href="{{ route('panel.servicos.index') }}">Serviços</a>
                     <a href="{{ route('panel.clientes.index') }}">Clientes</a>
                     <a href="{{ route('panel.produtos.index') }}">Estoque</a>
                     <a href="{{ route('panel.agendamentos.index') }}">Agenda</a>
+                @else
+                    <a href="{{ route('public.salons.index') }}">Salões</a>
                 @endif
 
                 <form style="display:inline" method="post" action="{{ route('logout') }}">
@@ -121,6 +174,7 @@
                     <button type="submit">Sair</button>
                 </form>
             @else
+                <a href="{{ route('public.salons.index') }}">Salões</a>
                 <a href="{{ route('login') }}">Entrar</a>
                 <a href="{{ route('register') }}">Cadastrar salão</a>
             @endauth

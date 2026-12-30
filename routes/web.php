@@ -3,7 +3,15 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PanelController;
 use App\Http\Controllers\PlatformController;
+use App\Http\Controllers\PublicSalonController;
 Route::view('/','welcome')->name('home');
+
+Route::get('/saloes', [PublicSalonController::class, 'index'])
+    ->name('public.salons.index');
+
+Route::get('/saloes/{slug}', [PublicSalonController::class, 'show'])
+    ->name('public.salons.show');
+
 Route::middleware('guest')->group(function(){Route::get('/entrar',[AuthController::class,'form'])->name('login');Route::post('/entrar',[AuthController::class,'login'])->middleware('throttle:10,1');Route::get('/cadastro',[AuthController::class,'registerForm'])->name('register');Route::post('/cadastro',[AuthController::class,'register'])->middleware('throttle:5,1');});
 Route::post('/sair',[AuthController::class,'logout'])->middleware('auth')->name('logout');
 Route::middleware(['auth','salon'])->prefix('painel')->name('panel.')->group(function(){

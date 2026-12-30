@@ -31,7 +31,7 @@ class AuthController extends Controller
 
         if (!Auth::attempt($data, $request->boolean('remember'))) {
             return back()->withErrors([
-                'email' => 'Credenciais inválidas.'
+                'email' => 'Credenciais inválidas.',
             ]);
         }
 
@@ -41,34 +41,60 @@ class AuthController extends Controller
 
         if (!$user->is_active) {
             Auth::logout();
-            return back()->withErrors([
-                'email' => 'Esta conta está desativada.'
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('login')->withErrors([
+                'email' => 'Esta conta está desativada.',
             ]);
         }
 
         if ($user->isPlatformAdmin()) {
+            $request->session()->forget('current_salon_id');
+
             return redirect()->route('platform.dashboard');
         }
 
-        $memberships = $user->salons()
+        // Proprietários entram somente por um vínculo ativo de proprietário.
+        $ownerMemberships = $user->salons()
+            ->wherePivot('role', 'salon_owner')
             ->wherePivot('is_active', true)
             ->where('salons.status', 'active')
             ->get();
 
-        if ($memberships->isEmpty()) {
-            Auth::logout();
+        if ($ownerMemberships->isNotEmpty()) {
+            $preferred = $ownerMemberships->firstWhere(
+                'id',
+                (int) $user->salon_id
+            );
 
-            return back()->withErrors([
-                'email' => 'Esta conta não possui acesso a um salão ativo.'
-            ]);
+            $salon = $preferred ?: $ownerMemberships->first();
+
+            $request->session()->put('current_salon_id', $salon->id);
+
+            return redirect()->route('panel.dashboard');
         }
 
-        $preferred = $memberships->firstWhere('id', (int) $user->salon_id);
-        $salon = $preferred ?: $memberships->first();
+        // Clientes continuam usando a conta global compartilhada.
+        $hasClientMembership = $user->salons()
+            ->wherePivot('role', 'client')
+            ->wherePivot('is_active', true)
+            ->where('salons.status', 'active')
+            ->exists();
 
-        $request->session()->put('current_salon_id', $salon->id);
+        if ($hasClientMembership) {
+            $request->session()->forget('current_salon_id');
 
-        return redirect()->intended(route('panel.dashboard'));
+            return redirect()->route('public.salons.index');
+        }
+
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login')->withErrors([
+            'email' => 'Esta conta não possui vínculo ativo com um salão.',
+        ]);
     }
 
     public function register(Request $request)
